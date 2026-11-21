@@ -1,0 +1,31 @@
+# Setup para la demo PyTorch vs TensorRT (Windows + GPU NVIDIA)
+#
+# Recomendado: Python 3.10-3.12 dentro de un entorno virtual
+#   python -m venv venv
+#   venv\Scripts\activate
+#
+# PASO 1: instalar PyTorch con soporte CUDA (ANTES de este archivo)
+#   En Windows, "pip install torch" instala la versión solo-CPU, y la demo
+#   no usaría la GPU. Hay que usar el comando que genera
+#   https://pytorch.org/get-started/locally/
+#   (elegir: Stable, Windows, Pip, Python, y la versión de CUDA). Tiene la forma:
+#       pip install torch torchvision --index-url https://download.pytorch.org/whl/cuXXX
+#
+# PASO 2: instalar el resto
+#   pip install -r requirements.txt
+#
+# PASO 3: verificar
+#   nvidia-smi
+#   python -c "import torch; print(torch.cuda.is_available())"     -> True
+#   python -c "import tensorrt; print(tensorrt.__version__)"
+#
+# Sin versiones fijadas a propósito: cuando todo funcione, congelar con
+#   pip freeze > requirements-lock.txt
+# para poder reproducir exactamente este entorno.
+
+ultralytics
+opencv-python
+numpy
+onnx
+onnxslim
+tensorrt
