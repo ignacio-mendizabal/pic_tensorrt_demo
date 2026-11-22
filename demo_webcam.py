@@ -50,16 +50,25 @@ def draw_panel(result, title, ms):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="yolo11m", help="nombre sin extensión")
+    ap.add_argument("--model", default="rtdetr-x", help="nombre sin extensión")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--cam", type=int, default=0)
+    ap.add_argument(
+        "--backend",
+        choices=["pytorch", "tensorrt"],
+        default="pytorch",
+        help="backend de inferencia (siempre en GPU)",
+    )
     args = ap.parse_args()
 
     # Mismo modelo, dos formatos: pesos de PyTorch y engine de TensorRT.
-    model_pt = YOLO(f"{args.model}.pt")
-    model_trt = YOLO(f"{args.model}.engine")  # generado con export_engine.py
+    if args.backend == "pytorch":
+        model = YOLO(f"{args.model}.pt")
+        model.to("cuda")
+    else:
+        model = YOLO(f"{args.model}.engine")  # generado con export_engine.py
 
-    cap = cv2.VideoCapture(args.cam)
+    cap = cv2.VideoCapture(args.cam, cv2.CAP_DSHOW)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
     ok, frame = cap.read()
@@ -71,26 +80,28 @@ def main():
     # Calentamiento: las primeras inferencias son más lentas (carga de kernels,
     # reserva de memoria) y no deben aparecer en la demo.
     for _ in range(15):
-        model_pt.predict(frame, half=False, **kw)
-        model_trt.predict(frame, **kw)
+        if args.backend == "pytorch":
+            model.predict(frame, half=False, **kw)
+        else:
+            model.predict(frame, **kw)
 
-    ema_pt = ema_trt = None
+    ema = None
     while True:
         ok, frame = cap.read()
         if not ok:
             break
 
-        res_pt = model_pt.predict(frame, half=False, **kw)[0]
-        res_trt = model_trt.predict(frame, **kw)[0]
+        if args.backend == "pytorch":
+            res = model.predict(frame, half=False, **kw)[0]
+        else:
+            res = model.predict(frame, **kw)[0]
 
         # result.speed = tiempos en ms de preproceso, inferencia y postproceso
-        ema_pt = smooth(ema_pt, res_pt.speed["inference"])
-        ema_trt = smooth(ema_trt, res_trt.speed["inference"])
+        ema = smooth(ema, res.speed["inference"])
 
         panel = np.hstack(
             [
-                draw_panel(res_pt, "PyTorch FP32", ema_pt),
-                draw_panel(res_trt, "TensorRT FP16", ema_trt),
+                draw_panel(res, "TensorRT FP16", ema),
             ]
         )
         cv2.imshow("PyTorch vs TensorRT", panel)

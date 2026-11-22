@@ -12,7 +12,7 @@ from ultralytics import YOLO
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="yolo11m", help="nombre sin extensión")
+    ap.add_argument("--model", default="rtdetr-x", help="nombre sin extensión")
     ap.add_argument("--imgsz", type=int, default=640)
     args = ap.parse_args()
 
@@ -26,7 +26,7 @@ def main():
         half=True,
         imgsz=args.imgsz,
         batch=1,
-        device=0,
+        device="cuda:0",
     )
     print(f"Engine generado en: {path}")
 
