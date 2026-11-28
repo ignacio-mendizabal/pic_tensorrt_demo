@@ -50,8 +50,8 @@ def draw_panel(result, title, ms):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="rtdetr-x", help="nombre sin extensión")
-    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--model", default="yolov9e-seg", help="nombre sin extensión")
+    ap.add_argument("--imgsz", type=int, default=840)
     ap.add_argument("--cam", type=int, default=0)
     ap.add_argument(
         "--backend",

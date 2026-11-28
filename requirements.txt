@@ -29,3 +29,5 @@ numpy
 onnx
 onnxslim
 tensorrt
+nvidia-ml-py
+psutil
